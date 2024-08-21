@@ -16,6 +16,19 @@ public interface ModbusOperations {
 
     ModbusFactory modbusFactory = new ModbusFactory();
 
+
+    default void checkSlaveIdAndAddress(int slaveId, int address) {
+
+
+        if (slaveId < 1 || slaveId > 247) {
+            // TODO 抛异常，无法查询，从设备号不正确
+        }
+
+        if (address < 1 || address > 9999) {
+            // TODO 抛异常，无法查询，地址不正确
+        }
+    }
+
     /**
      * 读取[01 Coil Status 0x]类型。开关数据，01表示功能码，0x表示地址首位为0开头
      * @param slaveId 从设备id
@@ -44,6 +57,15 @@ public interface ModbusOperations {
     Number readHoldingRegister(int slaveId, int offset, int dataType)
             throws ModbusTransportException, ErrorResponseException;
 
+    /**
+     * 自定义类型
+     * @param slaveId 从设备id
+     * @param offset 地址位
+     * @param dataType 数据类型
+     * @param returnType 数据类型对应的 java 包装类型
+     * @param <T> 数据类型对应的 java 包装类型
+     * @return 传进来的类型
+     */
     <T> T readHoldingRegister(int slaveId, int offset, int dataType, Class<T> returnType)
             throws ModbusTransportException, ErrorResponseException;
 
@@ -63,14 +85,36 @@ public interface ModbusOperations {
 
     Short read03UnsignedShort(int slaveId, int offset) throws ModbusTransportException, ErrorResponseException;
 
+    Integer read03Int(int slaveId, int offset) throws ErrorResponseException, ModbusTransportException;
+
+    Integer read03IntInverse(int slaveId, int offset) throws ErrorResponseException, ModbusTransportException;
+
+    Integer read03IntUnsigned(int slaveId, int offset) throws ErrorResponseException, ModbusTransportException;
+
+    Integer read03IntUnsignedInverse(int slaveId, int offset) throws ErrorResponseException, ModbusTransportException;
+
+    Long read03Long(int slaveId, int offset) throws ErrorResponseException, ModbusTransportException;
+
+    Long read03LongInverse(int slaveId, int offset) throws ErrorResponseException, ModbusTransportException;
+
+    Long read03LongUnsigned(int slaveId, int offset) throws ErrorResponseException, ModbusTransportException;
+
+    Long read03LongUnsignedInverse(int slaveId, int offset) throws ErrorResponseException, ModbusTransportException;
+    // TODO 新增一个 直接 Float 的方法，内部调用 ABCD 这个方法
     Float read03FloatABCD(int slaveId, int offset) throws ModbusTransportException, ErrorResponseException;
+
+    Float read03Float(int slaveId, int offset) throws ModbusTransportException, ErrorResponseException;
 
     Float read03FloatCDAB(int slaveId, int offset) throws ModbusTransportException, ErrorResponseException;
 
-    Float read03FloatBADC(int slaveId, int offset) throws ModbusTransportException, ErrorResponseException;
+    Float read03FloatInverse(int slaveId, int offset) throws ModbusTransportException, ErrorResponseException;
 
-    Float read03FloatDCBA(int slaveId, int offset) throws ModbusTransportException, ErrorResponseException;
+    // TODO 批量读取暂时不做    做一个自动设别功能码的接口，但是要求必须传入完整的地址位
+    Double read03DoubleABCDEFGH(int slaveId, int offset) throws ErrorResponseException, ModbusTransportException;
 
+    Double read03Double(int slaveId, int offset) throws ErrorResponseException, ModbusTransportException;
 
-    // TODO 批量读取暂时不做
+    Double read03DoubleGHEFCDAB(int slaveId, int offset) throws ErrorResponseException, ModbusTransportException;
+
+    Double read03DoubleInverse(int slaveId, int offset) throws ErrorResponseException, ModbusTransportException;
 }
