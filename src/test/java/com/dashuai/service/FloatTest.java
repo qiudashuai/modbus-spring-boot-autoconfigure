@@ -2,6 +2,7 @@ package com.dashuai.service;
 
 import com.dashuai.modbus.config.ModbusAutoConfiguration;
 import com.dashuai.modbus.core.ModbusTCPMaster;
+import com.dashuai.modbus.param.BatchReadParam;
 import com.serotonin.modbus4j.code.DataType;
 import com.serotonin.modbus4j.exception.ErrorResponseException;
 import com.serotonin.modbus4j.exception.ModbusTransportException;
@@ -9,6 +10,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ContextConfiguration;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
 
 /**
  * <p>
@@ -133,4 +139,87 @@ public class FloatTest {
 
     }
 
+    @Test
+    public void testBatchRead() throws ModbusTransportException, ErrorResponseException {
+
+        final ArrayList<BatchReadParam> batchReadParamList = new ArrayList<>();
+        for (int i = 1; i <= 10; i++) {
+            final BatchReadParam batchReadParam = new BatchReadParam(1, 600 + i);
+            batchReadParamList.add(batchReadParam);
+        }
+
+        final BatchReadParam batchReadParam701 = new BatchReadParam(2, 701);
+        batchReadParamList.add(batchReadParam701);
+
+        final BatchReadParam batchReadParam702 = new BatchReadParam(2, 702);
+        batchReadParamList.add(batchReadParam702);
+
+        final Map<Integer, Short> resultMap = modbusTCPMaster.batchRead(batchReadParamList, DataType.TWO_BYTE_INT_SIGNED, Short.class);
+        System.out.println("resultMap.values() = " + resultMap.values());
+    }
+
+
+    @Test
+    public void testBatchRead2() throws ModbusTransportException, ErrorResponseException {
+
+        List<Integer> offsets = Arrays.asList(601, 602, 603);
+        final Map<Integer, Short> shortMap = modbusTCPMaster.batchRead(1, offsets, DataType.TWO_BYTE_INT_SIGNED, Short.class);
+        System.out.println("shortMap.values() = " + shortMap.values());
+
+        List<Integer> floatOffsets = Arrays.asList(801, 803);
+        final Map<Integer, Float> floatMap = modbusTCPMaster.batchRead(3, floatOffsets, DataType.FOUR_BYTE_FLOAT, Float.class);
+        System.out.println("floatMap.values() = " + floatMap.values());
+    }
+
+    @Test
+    public void testWriteCoil() throws ModbusTransportException {
+
+        final boolean result = modbusTCPMaster.writeCoil(4, 101, true);
+        System.out.println("result = " + result);
+
+        final boolean result2 = modbusTCPMaster.writeCoil("192.168.11.123", 502, 5, 205, true);
+        System.out.println("result2 = " + result2);
+    }
+
+
+    @Test
+    public void testBatchWriteCoil() throws ModbusTransportException {
+
+        final boolean result = modbusTCPMaster.batchWriteCoil(4, 100, new boolean[]{false, false, true, true, true});
+        System.out.println("result = " + result);
+
+        final boolean result2 = modbusTCPMaster.batchWriteCoil("192.168.11.123", 502, 5, 200, new boolean[]{false, false, true, true, true});
+        System.out.println("result2 = " + result2);
+    }
+
+
+    @Test
+    public void testWriteRegister() throws ModbusTransportException {
+
+        final boolean result = modbusTCPMaster.writeRegister(5, 601, (short) 666);
+        System.out.println("result = " + result);
+
+        final boolean result2 = modbusTCPMaster.writeRegister("192.168.11.123", 502, 6, 701, (short) 777);
+        System.out.println("result2 = " + result2);
+    }
+
+
+    @Test
+    public void testBatchWriteRegister() throws ModbusTransportException {
+
+        final boolean result = modbusTCPMaster.batchWriteRegister(5, 601, new short[]{666, 777, 888, 999});
+        System.out.println("result = " + result);
+
+        final boolean result2 = modbusTCPMaster.batchWriteRegister("192.168.11.123", 502, 6, 701, new short[]{111, 222, 333, 444, 555});
+        System.out.println("result2 = " + result2);
+    }
+
+
+    @Test
+    public void testWriteHoldingRegister() throws ModbusTransportException, ErrorResponseException {
+
+        modbusTCPMaster.writeHoldingRegister(6, 1000, 5.55, DataType.FOUR_BYTE_FLOAT);
+
+        modbusTCPMaster.writeHoldingRegister("192.168.11.123", 502, 7, 1000, 6.66, DataType.FOUR_BYTE_FLOAT);
+    }
 }

@@ -22,6 +22,7 @@ import java.util.List;
 public class ModbusAutoConfiguration {
     // TODO AutoConfigureOrder 这个注解存疑
     // TODO 增加一个根据相关配置是否存在注解，来决定此配置类是否生效
+    // TODO 考虑新增一个配置字段，用于限制最大的master数量
 
     @Autowired
     private ModbusTCPProperties properties;

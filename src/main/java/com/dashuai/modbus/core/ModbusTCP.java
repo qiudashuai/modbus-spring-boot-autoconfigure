@@ -1,7 +1,11 @@
 package com.dashuai.modbus.core;
 
+import com.dashuai.modbus.param.BatchReadParam;
 import com.serotonin.modbus4j.exception.ErrorResponseException;
 import com.serotonin.modbus4j.exception.ModbusTransportException;
+
+import java.util.List;
+import java.util.Map;
 
 /**
  * <p>
@@ -62,5 +66,24 @@ public interface ModbusTCP extends ModbusOperations{
 
     Double read03DoubleInverse(String ip, int port, int slaveId, int offset) throws ModbusTransportException, ErrorResponseException;
 
+    <T> Map<Integer, T> batchRead(String ip, int port, int slaveId, List<Integer> offsetList, int dataType, Class<T> returnType)
+            throws ErrorResponseException, ModbusTransportException;
 
+    <T> Map<Integer, T> batchRead(String ip, int port, List<BatchReadParam> batchReadParamList, int dataType, Class<T> returnType)
+            throws ErrorResponseException, ModbusTransportException;
+
+    boolean writeCoil(String ip, int port, int slaveId, int writeOffset, boolean writeValue)
+            throws ModbusTransportException;
+
+    boolean batchWriteCoil(String ip, int port, int slaveId, int startOffset, boolean[] writeValueArr)
+            throws ModbusTransportException;
+
+    boolean writeRegister(String ip, int port, int slaveId, int writeOffset, short writeValue)
+            throws ModbusTransportException;
+
+    boolean batchWriteRegister(String ip, int port, int slaveId, int startOffset, short[] writeValueArr)
+            throws ModbusTransportException;
+
+    void writeHoldingRegister(String ip, int port, int slaveId, int offset, Number value, int dataType)
+            throws ModbusTransportException, ErrorResponseException;
 }
