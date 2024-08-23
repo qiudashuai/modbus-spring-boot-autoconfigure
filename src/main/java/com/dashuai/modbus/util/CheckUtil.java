@@ -5,7 +5,7 @@ package com.dashuai.modbus.util;
  *
  * </p>
  *
- * @author 苏州欣皓
+ * @author 苏州QM
  * @date 2024/4/30
  */
 public class CheckUtil {

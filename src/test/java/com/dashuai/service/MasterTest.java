@@ -1,7 +1,7 @@
 package com.dashuai.service;
 
-import com.dashuai.modbus.config.ModbusAutoConfiguration;
-import com.dashuai.modbus.core.ModbusTCPMaster;
+import com.dashuai.modbus.config.TCPMasterAutoConfiguration;
+import com.dashuai.modbus.core.master.ModbusTCPMaster;
 import com.dashuai.modbus.param.BatchReadParam;
 import com.serotonin.modbus4j.code.DataType;
 import com.serotonin.modbus4j.exception.ErrorResponseException;
@@ -24,9 +24,9 @@ import java.util.Map;
  * @author QM
  * @date 2023/8/4
  */
-@ContextConfiguration(classes = ModbusAutoConfiguration.class)
+@ContextConfiguration(classes = TCPMasterAutoConfiguration.class)
 @SpringBootTest
-public class FloatTest {
+public class MasterTest {
 
 
     @Autowired
@@ -41,9 +41,9 @@ public class FloatTest {
     @Test
     public void readCoilStatus() throws ErrorResponseException, ModbusTransportException {
 
-        Boolean value = modbusTCPMaster.readCoilStatus(1, 100);
+        Boolean value = modbusTCPMaster.readCoilStatus(1, 0);
         System.out.println("value = " + value);
-        value = modbusTCPMaster.readCoilStatus("192.168.11.126", 502, 1, 100);
+        value = modbusTCPMaster.readCoilStatus("192.168.11.180", 1502, 1, 0);
         System.out.println("value = " + value);
     }
 
@@ -51,11 +51,10 @@ public class FloatTest {
     @Test
     public void readInputStatus() throws ErrorResponseException, ModbusTransportException {
 
-        Boolean value = modbusTCPMaster.readInputStatus(2, 200);
+        Boolean value = modbusTCPMaster.readInputStatus(1, 100);
         System.out.println("value = " + value);
-        value = modbusTCPMaster.readInputStatus("192.168.11.126", 502, 2, 200);
+        value = modbusTCPMaster.readInputStatus("192.168.11.180", 1502, 1, 100);
         System.out.println("value = " + value);
-
     }
 
 
@@ -76,9 +75,9 @@ public class FloatTest {
     @Test
     public void read03Short() throws ErrorResponseException, ModbusTransportException {
 
-        Short value = modbusTCPMaster.read03Short(4, 400);
+        Short value = modbusTCPMaster.read03Short(1, 200);
         System.out.println("value = " + value);
-        value = modbusTCPMaster.read03Short("192.168.11.126", 502, 4, 400);
+        value = modbusTCPMaster.read03Short("192.168.11.180", 1502, 1, 200);
         System.out.println("value = " + value);
     }
 
@@ -111,23 +110,6 @@ public class FloatTest {
         value = modbusTCPMaster.read03FloatCDAB("192.168.11.126", 502, 7, 700);
         System.out.println("value = " + value);
     }
-
-
-    // TODO 以下两个方式测试失败，读取不到真实的数据，不确定是客户端的原因还是代码的原因
-    /*@Test
-    public void read03FloatBADC() throws ErrorResponseException, ModbusTransportException {
-
-        final Float value = modbusTCPMaster.read03FloatBADC(8, 800);
-        System.out.println("value = " + value);
-    }
-
-
-    @Test
-    public void read03FloatDCBA() throws ErrorResponseException, ModbusTransportException {
-
-        final Float value = modbusTCPMaster.read03FloatDCBA(8, 800);
-        System.out.println("value = " + value);
-    }*/
 
 
     @Test
@@ -207,10 +189,10 @@ public class FloatTest {
     @Test
     public void testBatchWriteRegister() throws ModbusTransportException {
 
-        final boolean result = modbusTCPMaster.batchWriteRegister(5, 601, new short[]{666, 777, 888, 999});
+        final boolean result = modbusTCPMaster.batchWriteRegister(1, 201, new short[]{111, 222, 333, 444});
         System.out.println("result = " + result);
 
-        final boolean result2 = modbusTCPMaster.batchWriteRegister("192.168.11.123", 502, 6, 701, new short[]{111, 222, 333, 444, 555});
+        final boolean result2 = modbusTCPMaster.batchWriteRegister("192.168.11.180", 1502, 1, 211, new short[]{555, 666, 777, 888, 999});
         System.out.println("result2 = " + result2);
     }
 

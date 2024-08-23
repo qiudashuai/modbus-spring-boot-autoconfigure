@@ -1,4 +1,4 @@
-package com.dashuai.modbus.core;
+package com.dashuai.modbus.core.master;
 
 import com.dashuai.modbus.param.BatchReadParam;
 import com.dashuai.modbus.util.CheckUtil;
@@ -26,7 +26,7 @@ import java.util.Map;
  * @author QM
  * @date 2023/7/28
  */
-public class ModbusTCPMaster implements ModbusTCP {
+public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
     // 是否有必要考虑做一个可以切换 defaultModbusTCPMaster 的功能
     private final ModbusMaster defaultModbusTCPMaster;

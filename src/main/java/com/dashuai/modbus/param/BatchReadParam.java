@@ -5,10 +5,11 @@ package com.dashuai.modbus.param;
  *
  * </p>
  *
- * @author 欣皓
+ * @author QM
  * @date 2024/8/21
  */
 public class BatchReadParam {
+
 
     int slaveId;
 

@@ -1,4 +1,4 @@
-package com.dashuai.modbus.core;
+package com.dashuai.modbus.core.master;
 
 import com.dashuai.modbus.param.BatchReadParam;
 import com.serotonin.modbus4j.ModbusFactory;
@@ -17,7 +17,7 @@ import java.util.Map;
  * @author QM
  * @date 2023/7/28
  */             // TODO 考虑在做一个接口继承这个接口，第二级的接口主要定义 master 和 slave 的行为  已完成
-public interface ModbusOperations {
+public interface ModbusBaseMaster {
     // TODO tcp待实现的功能：master向从设备写数据，master批量读取。开启一个从设备，向从设备写数据，从设备一台机器理论是只有一个，不知道是否可以根据不从的从设备id启动多个
     ModbusFactory modbusFactory = new ModbusFactory();
 

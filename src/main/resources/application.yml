@@ -1,9 +1,40 @@
-# 是否有必要加上 spring 这个前缀呢？感觉没必要，因为又不是它官方的
 modbus:
   tcp:
-    default-ip: 192.168.11.180
-    default-port: 502
-    ips:
-      - 192.168.11.126
-    ports:
-      - 502
+    master:
+      default-ip: 192.168.11.180
+      default-port: 1502
+      ips:
+        - 192.168.11.180
+      ports:
+        - 1502
+    slave:
+      port: 1502
+      encapsulated: false
+      process-images:
+        - slave-id: 1
+          coils:
+            - offset: 0
+              value: true
+          inputs:
+            - offset: 100
+              value: true
+          holding-register:
+            start-offset: 200
+            count: 100
+          input-register:
+            start-offset: 300
+            count: 100
+        - slave-id: 2
+          coils:
+            - offset: 0
+              value: true
+          inputs:
+            - offset: 100
+              value: true
+          holding-register:
+            start-offset: 200
+            count: 100
+          input-register:
+            start-offset: 300
+            count: 100
+

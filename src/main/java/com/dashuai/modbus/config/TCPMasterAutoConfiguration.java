@@ -1,6 +1,6 @@
 package com.dashuai.modbus.config;
 
-import com.dashuai.modbus.core.ModbusTCPMaster;
+import com.dashuai.modbus.core.master.ModbusTCPMaster;
 import com.dashuai.modbus.util.CheckUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.AutoConfigureOrder;
@@ -17,24 +17,24 @@ import java.util.List;
  * @author QM
  * @date 2023/7/28
  */
-@EnableConfigurationProperties(ModbusTCPProperties.class)
+@EnableConfigurationProperties(TCPMasterProperties.class)
 @AutoConfigureOrder
-public class ModbusAutoConfiguration {
+public class TCPMasterAutoConfiguration {
     // TODO AutoConfigureOrder 这个注解存疑
     // TODO 增加一个根据相关配置是否存在注解，来决定此配置类是否生效
     // TODO 考虑新增一个配置字段，用于限制最大的master数量
 
     @Autowired
-    private ModbusTCPProperties properties;
+    private TCPMasterProperties tcpMasterProperties;
 
 
     @Bean
-    public ModbusTCPMaster ModbusTCPMaster() {
+    public ModbusTCPMaster modbusTCPMaster() {
 
-        final List<String> ips = properties.getIps();
-        final List<Integer> ports = properties.getPorts();
-        final String defaultIp = properties.getDefaultIp();
-        final int defaultPort = properties.getDefaultPort();
+        final List<String> ips = tcpMasterProperties.getIps();
+        final List<Integer> ports = tcpMasterProperties.getPorts();
+        final String defaultIp = tcpMasterProperties.getDefaultIp();
+        final int defaultPort = tcpMasterProperties.getDefaultPort();
 
         checkTCPMasterParameter(defaultIp, defaultPort, ips, ports);
         System.out.println("我执行了 ModbusAutoConfiguration 的 modbusTCPTemplate 方法");

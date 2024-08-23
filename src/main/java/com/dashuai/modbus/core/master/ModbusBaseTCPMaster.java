@@ -1,4 +1,4 @@
-package com.dashuai.modbus.core;
+package com.dashuai.modbus.core.master;
 
 import com.dashuai.modbus.param.BatchReadParam;
 import com.serotonin.modbus4j.exception.ErrorResponseException;
@@ -15,7 +15,7 @@ import java.util.Map;
  * @author QM
  * @date 2024/4/29
  */
-public interface ModbusTCP extends ModbusOperations{
+public interface ModbusBaseTCPMaster extends ModbusBaseMaster {
 
 
     Boolean readCoilStatus(String ip, int port, int slaveId, int offset) throws ModbusTransportException, ErrorResponseException;
