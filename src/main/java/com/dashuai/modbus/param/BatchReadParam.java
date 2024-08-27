@@ -1,5 +1,7 @@
 package com.dashuai.modbus.param;
 
+import lombok.Data;
+
 /**
  * <p>
  *
@@ -8,6 +10,7 @@ package com.dashuai.modbus.param;
  * @author QM
  * @date 2024/8/21
  */
+@Data
 public class BatchReadParam {
 
 
@@ -21,27 +24,4 @@ public class BatchReadParam {
         this.offset = offset;
     }
 
-    public int getSlaveId() {
-        return slaveId;
-    }
-
-    public void setSlaveId(int slaveId) {
-        this.slaveId = slaveId;
-    }
-
-    public int getOffset() {
-        return offset;
-    }
-
-    public void setOffset(int offset) {
-        this.offset = offset;
-    }
-
-    @Override
-    public String toString() {
-        return "BatchReadParam{" +
-                "slaveId=" + slaveId +
-                ", offset=" + offset +
-                '}';
-    }
 }

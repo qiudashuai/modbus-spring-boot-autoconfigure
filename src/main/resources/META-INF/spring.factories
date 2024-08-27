@@ -1,1 +1,3 @@
-org.springframework.boot.autoconfigure.EnableAutoConfiguration=com.dashuai.modbus.config.TCPMasterAutoConfiguration
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+com.dashuai.modbus.config.TCPMasterAutoConfiguration,\
+com.dashuai.modbus.config.TCPSlaveAutoConfiguration

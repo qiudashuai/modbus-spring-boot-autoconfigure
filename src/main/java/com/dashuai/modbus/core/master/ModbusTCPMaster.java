@@ -13,6 +13,7 @@ import com.serotonin.modbus4j.ip.IpParameters;
 import com.serotonin.modbus4j.locator.BaseLocator;
 import com.serotonin.modbus4j.locator.NumericLocator;
 import com.serotonin.modbus4j.msg.*;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -26,17 +27,18 @@ import java.util.Map;
  * @author QM
  * @date 2023/7/28
  */
+@Slf4j
 public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
-    // 是否有必要考虑做一个可以切换 defaultModbusTCPMaster 的功能
+
+    // 是否有必要考虑做一个可以切换 defaultModbusTCPMaster 的功能，没必要
     private final ModbusMaster defaultModbusTCPMaster;
 
-    // TODO 后续在考虑多个  ModbusMaster 的情况   已完成
     private final LinkedHashMap<String, ModbusMaster> masterHashMap = new LinkedHashMap<>();
 
 
-    public ModbusTCPMaster(String defaultIp, int defaultPort , List<String> ips, List<Integer> ports) {
-        // TODO 考虑一下这个默认的是否有必要加入 map 中，还有 map 中的连接是否有必要提供关闭和清除的方法
+    public ModbusTCPMaster(String defaultIp, int defaultPort , List<String> ips, List<Integer> ports) throws ModbusInitException {
+
         defaultModbusTCPMaster = init(defaultIp, defaultPort);
 
         for (int i = 0; i < ips.size(); i++) {
@@ -49,11 +51,11 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
             masterHashMap.put(key, modbusTCPMaster);
         }
 
-        System.out.println("我执行了 ModbusTCPTemplate 的构造方法");
+        log.info("The modbus tcp master is initialized successfully");
     }
 
 
-    public ModbusMaster init(String ip, Integer port) {
+    public ModbusMaster init(String ip, Integer port) throws ModbusInitException {
 
         IpParameters params = new IpParameters();
         params.setHost(ip);
@@ -65,11 +67,9 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
             modbusTCPMaster.init();
 
         } catch (ModbusInitException e) {
-            // TODO 需要保证这里出现异常了不能启动程序，或者给出提示依然能够启动
-            System.out.println("初始化 modbusTCPMaster 失败");
-            e.printStackTrace();
+            log.error("The modbus tcp master is initialized failure", e);
+            throw new ModbusInitException("The modbus tcp master is initialized failure");
         }
-        System.out.println("我执行了 ModbusTCPTemplate 的 init() 方法");
 
         return modbusTCPMaster;
     }
@@ -80,14 +80,14 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
         String key = ip + "_" + port;
         final ModbusMaster modbusMaster = masterHashMap.get(key);
         if (modbusMaster == null) {
-            // TODO 抛异常，没有对应的主设备
+            log.error("modbus tcp is missing the corresponding master");
         }
 
         return modbusMaster;
     }
 
 
-    private void checkParameter(String ip, int port, int slaveId, int address) {
+    private void checkParameter(String ip, int port, int slaveId, int address) throws ModbusInitException, ModbusTransportException {
 
         checkSlaveIdAndAddress(slaveId, address);
         CheckUtil.checkIPAndPort(ip, port);
@@ -96,7 +96,7 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
     @Override
     public Boolean readCoilStatus(int slaveId, int offset) throws ModbusTransportException, ErrorResponseException {
-        // TODO 所有的 offset 地址都需要经过校验。符合 modbus 功能码的地址范围   已完成
+
         checkSlaveIdAndAddress(slaveId, offset);
         BaseLocator<Boolean> loc = BaseLocator.coilStatus(slaveId, offset);
 
@@ -105,7 +105,7 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
 
     @Override
-    public Boolean readCoilStatus(String ip, int port, int slaveId, int offset) throws ModbusTransportException, ErrorResponseException {
+    public Boolean readCoilStatus(String ip, int port, int slaveId, int offset) throws ModbusTransportException, ErrorResponseException, ModbusInitException {
 
         checkParameter(ip, port, slaveId, offset);
         final ModbusMaster modbusMaster = getModbusMaster(ip, port);
@@ -126,7 +126,7 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
 
     @Override
-    public Boolean readInputStatus(String ip, int port, int slaveId, int offset) throws ModbusTransportException, ErrorResponseException {
+    public Boolean readInputStatus(String ip, int port, int slaveId, int offset) throws ModbusTransportException, ErrorResponseException, ModbusInitException {
 
         checkParameter(ip, port, slaveId, offset);
         final ModbusMaster modbusMaster = getModbusMaster(ip, port);
@@ -149,7 +149,7 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
     @Override
     public <T> T readHoldingRegister(int slaveId, int offset, int dataType, Class<T> returnType) throws ModbusTransportException, ErrorResponseException {
-// TODO 此处可以建立一个 dataType 和具体 java 数据类型对应的关系 Map，这样就可以少传一个参数进来。可是我的返回值类型就无法确认了呀。等于还是必须两个
+
         checkSlaveIdAndAddress(slaveId, offset);
         checkDataType(dataType, returnType);
 
@@ -162,7 +162,7 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
 
     @Override
-    public Number readHoldingRegister(String ip, int port, int slaveId, int offset, int dataType) throws ModbusTransportException, ErrorResponseException {
+    public Number readHoldingRegister(String ip, int port, int slaveId, int offset, int dataType) throws ModbusTransportException, ErrorResponseException, ModbusInitException {
 
         checkParameter(ip, port, slaveId, offset);
         final ModbusMaster modbusMaster = getModbusMaster(ip, port);
@@ -173,7 +173,7 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
 
     @Override
-    public <T> T readHoldingRegister(String ip, int port, int slaveId, int offset, int dataType, Class<T> returnType) throws ModbusTransportException, ErrorResponseException {
+    public <T> T readHoldingRegister(String ip, int port, int slaveId, int offset, int dataType, Class<T> returnType) throws ModbusTransportException, ErrorResponseException, ModbusInitException {
 
         checkParameter(ip, port, slaveId, offset);
         checkDataType(dataType, returnType);
@@ -212,7 +212,7 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
 
     @Override
-    public Number readInputRegisters(String ip, int port, int slaveId, int offset, int dataType) throws ModbusTransportException, ErrorResponseException {
+    public Number readInputRegisters(String ip, int port, int slaveId, int offset, int dataType) throws ModbusTransportException, ErrorResponseException, ModbusInitException {
 
         checkParameter(ip, port, slaveId, offset);
         final ModbusMaster modbusMaster = getModbusMaster(ip, port);
@@ -223,7 +223,7 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
 
     @Override
-    public <T> T readInputRegisters(String ip, int port, int slaveId, int offset, int dataType, Class<T> returnType) throws ModbusTransportException, ErrorResponseException {
+    public <T> T readInputRegisters(String ip, int port, int slaveId, int offset, int dataType, Class<T> returnType) throws ModbusTransportException, ErrorResponseException, ModbusInitException {
 
         checkParameter(ip, port, slaveId, offset);
         checkDataType(dataType, returnType);
@@ -250,7 +250,7 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
 
     @Override
-    public Short read03Short(String ip, int port, int slaveId, int offset) throws ModbusTransportException, ErrorResponseException {
+    public Short read03Short(String ip, int port, int slaveId, int offset) throws ModbusTransportException, ErrorResponseException, ModbusInitException {
 
         checkParameter(ip, port, slaveId, offset);
         final ModbusMaster modbusMaster = getModbusMaster(ip, port);
@@ -275,8 +275,8 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
 
     @Override
-    public Short read03UnsignedShort(String ip, int port, int slaveId, int offset) throws ModbusTransportException, ErrorResponseException {
-        // TODO ip的格式和端口的范围需要做校验   已完成
+    public Short read03UnsignedShort(String ip, int port, int slaveId, int offset) throws ModbusTransportException, ErrorResponseException, ModbusInitException {
+
         checkParameter(ip, port, slaveId, offset);
         final ModbusMaster modbusMaster = getModbusMaster(ip, port);
         final BaseLocator<Number> loc = NumericLocator.holdingRegister(slaveId, offset, DataType.TWO_BYTE_INT_UNSIGNED);
@@ -300,7 +300,7 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
 
     @Override
-    public Integer read03Int(String ip, int port, int slaveId, int offset) throws ErrorResponseException, ModbusTransportException {
+    public Integer read03Int(String ip, int port, int slaveId, int offset) throws ErrorResponseException, ModbusTransportException, ModbusInitException {
 
         checkParameter(ip, port, slaveId, offset);
         final ModbusMaster modbusMaster = getModbusMaster(ip, port);
@@ -325,7 +325,7 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
 
     @Override
-    public Integer read03IntInverse(String ip, int port, int slaveId, int offset) throws ErrorResponseException, ModbusTransportException {
+    public Integer read03IntInverse(String ip, int port, int slaveId, int offset) throws ErrorResponseException, ModbusTransportException, ModbusInitException {
 
         checkParameter(ip, port, slaveId, offset);
         final ModbusMaster modbusMaster = getModbusMaster(ip, port);
@@ -350,7 +350,7 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
 
     @Override
-    public Integer read03IntUnsigned(String ip, int port, int slaveId, int offset) throws ErrorResponseException, ModbusTransportException {
+    public Integer read03IntUnsigned(String ip, int port, int slaveId, int offset) throws ErrorResponseException, ModbusTransportException, ModbusInitException {
 
         checkParameter(ip, port, slaveId, offset);
         final ModbusMaster modbusMaster = getModbusMaster(ip, port);
@@ -375,7 +375,7 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
 
     @Override
-    public Integer read03IntUnsignedInverse(String ip, int port, int slaveId, int offset) throws ErrorResponseException, ModbusTransportException {
+    public Integer read03IntUnsignedInverse(String ip, int port, int slaveId, int offset) throws ErrorResponseException, ModbusTransportException, ModbusInitException {
 
         checkParameter(ip, port, slaveId, offset);
         final ModbusMaster modbusMaster = getModbusMaster(ip, port);
@@ -400,7 +400,7 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
 
     @Override
-    public Long read03Long(String ip, int port, int slaveId, int offset) throws ErrorResponseException, ModbusTransportException {
+    public Long read03Long(String ip, int port, int slaveId, int offset) throws ErrorResponseException, ModbusTransportException, ModbusInitException {
 
         checkParameter(ip, port, slaveId, offset);
         final ModbusMaster modbusMaster = getModbusMaster(ip, port);
@@ -425,7 +425,7 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
 
     @Override
-    public Long read03LongInverse(String ip, int port, int slaveId, int offset) throws ErrorResponseException, ModbusTransportException {
+    public Long read03LongInverse(String ip, int port, int slaveId, int offset) throws ErrorResponseException, ModbusTransportException, ModbusInitException {
 
         checkParameter(ip, port, slaveId, offset);
         final ModbusMaster modbusMaster = getModbusMaster(ip, port);
@@ -450,7 +450,7 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
 
     @Override
-    public Long read03LongUnsigned(String ip, int port, int slaveId, int offset) throws ErrorResponseException, ModbusTransportException {
+    public Long read03LongUnsigned(String ip, int port, int slaveId, int offset) throws ErrorResponseException, ModbusTransportException, ModbusInitException {
 
         checkParameter(ip, port, slaveId, offset);
         final ModbusMaster modbusMaster = getModbusMaster(ip, port);
@@ -475,7 +475,7 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
 
     @Override
-    public Long read03LongUnsignedInverse(String ip, int port, int slaveId, int offset) throws ErrorResponseException, ModbusTransportException {
+    public Long read03LongUnsignedInverse(String ip, int port, int slaveId, int offset) throws ErrorResponseException, ModbusTransportException, ModbusInitException {
 
         checkParameter(ip, port, slaveId, offset);
         final ModbusMaster modbusMaster = getModbusMaster(ip, port);
@@ -500,7 +500,7 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
 
     @Override
-    public Float read03FloatABCD(String ip, int port, int slaveId, int offset) throws ModbusTransportException, ErrorResponseException {
+    public Float read03FloatABCD(String ip, int port, int slaveId, int offset) throws ModbusTransportException, ErrorResponseException, ModbusInitException {
 
         checkParameter(ip, port, slaveId, offset);
         final ModbusMaster modbusMaster = getModbusMaster(ip, port);
@@ -520,7 +520,7 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
 
     @Override
-    public Float read03Float(String ip, int port, int slaveId, int offset) throws ModbusTransportException, ErrorResponseException {
+    public Float read03Float(String ip, int port, int slaveId, int offset) throws ModbusTransportException, ErrorResponseException, ModbusInitException {
 
         return read03FloatABCD(ip, port, slaveId, offset);
     }
@@ -539,7 +539,7 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
 
     @Override
-    public Float read03FloatCDAB(String ip, int port, int slaveId, int offset) throws ModbusTransportException, ErrorResponseException {
+    public Float read03FloatCDAB(String ip, int port, int slaveId, int offset) throws ModbusTransportException, ErrorResponseException, ModbusInitException {
 
         checkParameter(ip, port, slaveId, offset);
         final ModbusMaster modbusMaster = getModbusMaster(ip, port);
@@ -558,7 +558,7 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
     }
 
 
-    public Float read03FloatInverse(String ip, int port, int slaveId, int offset) throws ModbusTransportException, ErrorResponseException {
+    public Float read03FloatInverse(String ip, int port, int slaveId, int offset) throws ModbusTransportException, ErrorResponseException, ModbusInitException {
 
         return read03FloatCDAB(ip, port, slaveId, offset);
     }
@@ -577,7 +577,7 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
 
     @Override
-    public Double read03DoubleABCDEFGH(String ip, int port, int slaveId, int offset) throws ErrorResponseException, ModbusTransportException {
+    public Double read03DoubleABCDEFGH(String ip, int port, int slaveId, int offset) throws ErrorResponseException, ModbusTransportException, ModbusInitException {
 
         checkParameter(ip, port, slaveId, offset);
         final ModbusMaster modbusMaster = getModbusMaster(ip, port);
@@ -597,7 +597,7 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
 
     @Override
-    public Double read03Double(String ip, int port, int slaveId, int offset) throws ModbusTransportException, ErrorResponseException {
+    public Double read03Double(String ip, int port, int slaveId, int offset) throws ModbusTransportException, ErrorResponseException, ModbusInitException {
 
         return read03DoubleABCDEFGH(ip, port, slaveId, offset);
     }
@@ -616,7 +616,7 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
 
     @Override
-    public Double read03DoubleGHEFCDAB(String ip, int port, int slaveId, int offset) throws ErrorResponseException, ModbusTransportException {
+    public Double read03DoubleGHEFCDAB(String ip, int port, int slaveId, int offset) throws ErrorResponseException, ModbusTransportException, ModbusInitException {
 
         checkParameter(ip, port, slaveId, offset);
         final ModbusMaster modbusMaster = getModbusMaster(ip, port);
@@ -636,7 +636,7 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
 
     @Override
-    public Double read03DoubleInverse(String ip, int port, int slaveId, int offset) throws ModbusTransportException, ErrorResponseException {
+    public Double read03DoubleInverse(String ip, int port, int slaveId, int offset) throws ModbusTransportException, ErrorResponseException, ModbusInitException {
 
         return read03DoubleGHEFCDAB(ip, port, slaveId, offset);
     }
@@ -646,7 +646,9 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
     public <T> Map<Integer, T> batchRead(int slaveId, List<Integer> offsetList, int dataType, Class<T> returnType)
             throws ErrorResponseException, ModbusTransportException {
 
-        offsetList.forEach(offset -> checkSlaveIdAndAddress(slaveId, offset));
+        for (Integer offset : offsetList) {
+            checkSlaveIdAndAddress(slaveId, offset);
+        }
         checkDataType(dataType, returnType);
 
         return executeBatchRead(slaveId, offsetList, dataType, returnType, defaultModbusTCPMaster);
@@ -655,9 +657,11 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
     @Override
     public <T> Map<Integer, T> batchRead(String ip, int port, int slaveId, List<Integer> offsetList, int dataType, Class<T> returnType)
-            throws ErrorResponseException, ModbusTransportException {
+            throws ErrorResponseException, ModbusTransportException, ModbusInitException {
 
-        offsetList.forEach(offset -> checkParameter(ip, port, slaveId, offset));
+        for (Integer offset : offsetList) {
+            checkParameter(ip, port, slaveId, offset);
+        }
         checkDataType(dataType, returnType);
 
         final ModbusMaster modbusMaster = getModbusMaster(ip, port);
@@ -690,7 +694,9 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
     @Override
     public <T> Map<Integer, T> batchRead(List<BatchReadParam> batchReadParamList, int dataType, Class<T> returnType) throws ErrorResponseException, ModbusTransportException {
 
-        batchReadParamList.forEach(batchReadParam -> checkSlaveIdAndAddress(batchReadParam.getSlaveId(), batchReadParam.getOffset()));
+        for (BatchReadParam batchReadParam : batchReadParamList) {
+            checkSlaveIdAndAddress(batchReadParam.getSlaveId(), batchReadParam.getOffset());
+        }
         checkDataType(dataType, returnType);
 
         return executeBatchRead(batchReadParamList, dataType, returnType, defaultModbusTCPMaster);
@@ -700,7 +706,9 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
     @Override
     public <T> Map<Integer, T> batchRead(String ip, int port, List<BatchReadParam> batchReadParamList, int dataType, Class<T> returnType) throws ErrorResponseException, ModbusTransportException {
 
-        batchReadParamList.forEach(batchReadParam -> checkSlaveIdAndAddress(batchReadParam.getSlaveId(), batchReadParam.getOffset()));
+        for (BatchReadParam batchReadParam : batchReadParamList) {
+            checkSlaveIdAndAddress(batchReadParam.getSlaveId(), batchReadParam.getOffset());
+        }
         checkDataType(dataType, returnType);
 
         final ModbusMaster modbusMaster = getModbusMaster(ip, port);

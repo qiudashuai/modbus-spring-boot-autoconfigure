@@ -3,8 +3,7 @@ package com.dashuai.modbus.core.master;
 import com.dashuai.modbus.param.BatchReadParam;
 import com.serotonin.modbus4j.ModbusFactory;
 import com.serotonin.modbus4j.code.DataType;
-import com.serotonin.modbus4j.exception.ErrorResponseException;
-import com.serotonin.modbus4j.exception.ModbusTransportException;
+import com.serotonin.modbus4j.exception.*;
 
 import java.util.List;
 import java.util.Map;
@@ -27,14 +26,14 @@ public interface ModbusBaseMaster {
      * @param slaveId 从设备好
      * @param address 地址位
      */
-    default void checkSlaveIdAndAddress(int slaveId, int address) {
+    default void checkSlaveIdAndAddress(int slaveId, int address) throws ModbusTransportException {
 
         if (slaveId < 1 || slaveId > 247) {
-            // TODO 抛异常，无法查询，从设备id不正确
+            throw new IllegalSlaveIdException("The slaveId is out of range");
         }
 
-        if (address < 1 || address > 9999) {
-            // TODO 抛异常，无法查询，地址不正确
+        if (address < 0 || address > 9999) {
+            throw new IllegalDataAddressException(slaveId);
         }
     }
 
@@ -49,10 +48,10 @@ public interface ModbusBaseMaster {
 
         Class<?> expectedClass = DataType.getJavaType(dataType);
         if (expectedClass == null) {
-            throw new IllegalArgumentException("Unsupported dataType: " + dataType);
+            throw new IllegalDataTypeException("Unsupported dataType: " + dataType);
         }
         if (!expectedClass.equals(returnType)) {
-            throw new IllegalArgumentException("Mismatch between dataType and class: expected " + expectedClass.getName() + ", but got " + returnType.getName());
+            throw new IllegalDataTypeException("Mismatch between dataType and class: expected " + expectedClass.getName() + ", but got " + returnType.getName());
         }
     }
 
@@ -64,7 +63,7 @@ public interface ModbusBaseMaster {
      * @return 开关量
      */
     Boolean readCoilStatus(int slaveId, int offset)
-            throws ModbusTransportException, ErrorResponseException;
+            throws ModbusTransportException, ErrorResponseException, ModbusInitException;
 
     /**
      * 读取[02 Input Status 1x]类型。开关数据，02表示功能码，1x表示地址首位为1开头

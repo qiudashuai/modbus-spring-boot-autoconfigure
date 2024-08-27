@@ -1,5 +1,6 @@
 package com.dashuai.modbus.config;
 
+import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import java.util.List;
@@ -13,10 +14,11 @@ import java.util.List;
  * @date 2024/8/22
  */
 //@ConfigurationProperties(prefix = ProcessImageProperties.MODBUS_TCP_SLAVE_IMAGE_PREFIX)
+@Data
 public class ProcessImageProperties {
 
 
-    public static final String MODBUS_TCP_SLAVE_IMAGE_PREFIX = "modbus.tcp.slave.process-images";
+//    public static final String MODBUS_TCP_SLAVE_IMAGE_PREFIX = "modbus.tcp.slave.process-images";
 
     private int slaveId;
 
@@ -28,55 +30,4 @@ public class ProcessImageProperties {
 
     private RegisterProperties inputRegister;
 
-
-    public int getSlaveId() {
-        return slaveId;
-    }
-
-    public void setSlaveId(int slaveId) {
-        this.slaveId = slaveId;
-    }
-
-    public List<CoilProperties> getCoils() {
-        return coils;
-    }
-
-    public void setCoils(List<CoilProperties> coils) {
-        this.coils = coils;
-    }
-
-    public List<InputProperties> getInputs() {
-        return inputs;
-    }
-
-    public void setInputs(List<InputProperties> inputs) {
-        this.inputs = inputs;
-    }
-
-    public RegisterProperties getHoldingRegister() {
-        return holdingRegister;
-    }
-
-    public void setHoldingRegister(RegisterProperties holdingRegister) {
-        this.holdingRegister = holdingRegister;
-    }
-
-    public RegisterProperties getInputRegister() {
-        return inputRegister;
-    }
-
-    public void setInputRegister(RegisterProperties inputRegister) {
-        this.inputRegister = inputRegister;
-    }
-
-    @Override
-    public String toString() {
-        return "ProcessImageProperties{" +
-                "slaveId=" + slaveId +
-                ", coils=" + coils +
-                ", inputs=" + inputs +
-                ", holdingRegister=" + holdingRegister +
-                ", inputRegister=" + inputRegister +
-                '}';
-    }
 }

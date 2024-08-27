@@ -2,7 +2,7 @@ modbus:
   tcp:
     master:
       default-ip: 192.168.11.180
-      default-port: 1502
+      default-port: 502
       ips:
         - 192.168.11.180
       ports:

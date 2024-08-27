@@ -2,6 +2,7 @@ package com.dashuai.modbus.config;
 
 import com.dashuai.modbus.core.slave.ModbusTCPSlave;
 import com.serotonin.modbus4j.exception.ModbusInitException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.AutoConfigureOrder;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -17,6 +18,7 @@ import java.util.List;
  * @author QM
  * @date 2024/8/22
  */
+@Slf4j
 @EnableConfigurationProperties(TCPSlaveProperties.class)
 @AutoConfigureOrder
 public class TCPSlaveAutoConfiguration {
@@ -33,7 +35,6 @@ public class TCPSlaveAutoConfiguration {
         final boolean encapsulated = tcpSlaveProperties.getEncapsulated();
         final List<ProcessImageProperties> processImageList = tcpSlaveProperties.getProcessImages();
 
-
         checkTCPSlaveParameter(port, processImageList);
 
         final ModbusTCPSlave modbusTCPSlave = new ModbusTCPSlave(port, encapsulated, processImageList);
@@ -42,33 +43,33 @@ public class TCPSlaveAutoConfiguration {
     }
 
 
-    private void checkTCPSlaveParameter(int port, List<ProcessImageProperties> processImageList) {
+    private void checkTCPSlaveParameter(int port, List<ProcessImageProperties> processImageList) throws ModbusInitException {
 
         if (port < 0 || port > 65535) {
-            // TODO 抛异常
+            throw new ModbusInitException("The tcp port number is out of range");
         }
 
-        if (processImageList != null && processImageList.size() > 0) {
+        if (processImageList != null && !processImageList.isEmpty()) {
             for (ProcessImageProperties processImageProperties : processImageList) {
 
                 final List<CoilProperties> coilList = processImageProperties.getCoils();
-                if (coilList != null && coilList.size() > 0) {
+                if (coilList != null && !coilList.isEmpty()) {
                     for (CoilProperties coilProperties : coilList) {
                         final int offset = coilProperties.getOffset();
 
                         if (offset < 1 || offset > 9999) {
-                            // TODO 抛异常，无法查询，地址不正确
+                            throw new ModbusInitException("The address bit is out of range");
                         }
                     }
                 }
 
                 final List<InputProperties> inputList = processImageProperties.getInputs();
-                if (inputList != null && inputList.size() > 0) {
+                if (inputList != null && !inputList.isEmpty()) {
                     for (InputProperties inputProperties : inputList) {
                         final int offset = inputProperties.getOffset();
 
                         if (offset < 1 || offset > 9999) {
-                            // TODO 抛异常，无法查询，地址不正确
+                            throw new ModbusInitException("The address bit is out of range");
                         }
                     }
                 }
@@ -77,7 +78,7 @@ public class TCPSlaveAutoConfiguration {
                 if (holdingRegister != null) {
                     final int holdingOffset = holdingRegister.getStartOffset();
                     if (holdingOffset < 1 || holdingOffset > 9999) {
-                        // TODO 抛异常，无法查询，地址不正确
+                        throw new ModbusInitException("The address bit is out of range");
                     }
                 }
 
@@ -86,13 +87,12 @@ public class TCPSlaveAutoConfiguration {
                 if (inputRegister != null) {
                     final int inputOffset = inputRegister.getStartOffset();
                     if (inputOffset < 1 || inputOffset > 9999) {
-                        // TODO 抛异常，无法查询，地址不正确
+                        throw new ModbusInitException("The address bit is out of range");
                     }
                 }
-
             }
         } else {
-            // TODO 给出警告日志，警告未初始化地址位
+            log.warn("The modbus tcp slave was created, but the address bits were not initialized");
         }
 
     }

@@ -5,6 +5,7 @@ import com.dashuai.modbus.core.master.ModbusTCPMaster;
 import com.dashuai.modbus.param.BatchReadParam;
 import com.serotonin.modbus4j.code.DataType;
 import com.serotonin.modbus4j.exception.ErrorResponseException;
+import com.serotonin.modbus4j.exception.ModbusInitException;
 import com.serotonin.modbus4j.exception.ModbusTransportException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,7 +40,7 @@ public class MasterTest {
 
 
     @Test
-    public void readCoilStatus() throws ErrorResponseException, ModbusTransportException {
+    public void readCoilStatus() throws ErrorResponseException, ModbusTransportException, ModbusInitException {
 
         Boolean value = modbusTCPMaster.readCoilStatus(1, 0);
         System.out.println("value = " + value);
@@ -49,7 +50,7 @@ public class MasterTest {
 
 
     @Test
-    public void readInputStatus() throws ErrorResponseException, ModbusTransportException {
+    public void readInputStatus() throws ErrorResponseException, ModbusTransportException, ModbusInitException {
 
         Boolean value = modbusTCPMaster.readInputStatus(1, 100);
         System.out.println("value = " + value);
@@ -59,7 +60,7 @@ public class MasterTest {
 
 
     @Test
-    public void readHoldingRegister() throws ErrorResponseException, ModbusTransportException {
+    public void readHoldingRegister() throws ErrorResponseException, ModbusTransportException, ModbusInitException {
         // TODO 测试一下读取 双精度的浮点数。测试成功，可以读取到
         final Double value = modbusTCPMaster.readHoldingRegister(3, 300, DataType.EIGHT_BYTE_FLOAT, Double.class);
         final Number value2 = modbusTCPMaster.readHoldingRegister(3, 300, DataType.EIGHT_BYTE_FLOAT);
@@ -73,7 +74,7 @@ public class MasterTest {
 
 
     @Test
-    public void read03Short() throws ErrorResponseException, ModbusTransportException {
+    public void read03Short() throws ErrorResponseException, ModbusTransportException, ModbusInitException {
 
         Short value = modbusTCPMaster.read03Short(1, 200);
         System.out.println("value = " + value);
@@ -83,7 +84,7 @@ public class MasterTest {
 
 
     @Test
-    public void read03UnsignedShort() throws ErrorResponseException, ModbusTransportException {
+    public void read03UnsignedShort() throws ErrorResponseException, ModbusTransportException, ModbusInitException {
 
         Short value = modbusTCPMaster.read03UnsignedShort(5, 500);
         System.out.println("value = " + value);
@@ -93,7 +94,7 @@ public class MasterTest {
 
 
     @Test
-    public void read03FloatABCD() throws ErrorResponseException, ModbusTransportException {
+    public void read03FloatABCD() throws ErrorResponseException, ModbusTransportException, ModbusInitException {
 
         Float value = modbusTCPMaster.read03FloatABCD(6, 600);
         System.out.println("value = " + value);
@@ -103,7 +104,7 @@ public class MasterTest {
 
 
     @Test
-    public void read03FloatCDAB() throws ErrorResponseException, ModbusTransportException {
+    public void read03FloatCDAB() throws ErrorResponseException, ModbusTransportException, ModbusInitException {
 
         Float value = modbusTCPMaster.read03FloatCDAB(7, 700);
         System.out.println("value = " + value);

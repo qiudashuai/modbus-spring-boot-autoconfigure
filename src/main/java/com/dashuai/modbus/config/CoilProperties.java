@@ -1,5 +1,7 @@
 package com.dashuai.modbus.config;
 
+import lombok.Data;
+
 /**
  * <p>
  *
@@ -8,6 +10,7 @@ package com.dashuai.modbus.config;
  * @author QM
  * @date 2024/8/22
  */
+@Data
 public class CoilProperties {
 
 
@@ -15,27 +18,4 @@ public class CoilProperties {
 
     private boolean value = false;
 
-    public int getOffset() {
-        return offset;
-    }
-
-    public void setOffset(int offset) {
-        this.offset = offset;
-    }
-
-    public boolean getValue() {
-        return value;
-    }
-
-    public void setValue(boolean value) {
-        this.value = value;
-    }
-
-    @Override
-    public String toString() {
-        return "CoilProperties{" +
-                "offset=" + offset +
-                ", value=" + value +
-                '}';
-    }
 }
