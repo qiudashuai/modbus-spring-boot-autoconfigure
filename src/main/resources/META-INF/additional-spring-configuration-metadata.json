@@ -1,0 +1,42 @@
+{
+  "groups": [
+    {
+      "name": "modbus.tcp.master",
+      "type": "com.dashuai.modbus.config.TCPMasterProperties",
+      "sourceType": "com.dashuai.modbus.config.TCPMasterProperties"
+    },
+    {
+      "name": "modbus.tcp.slave",
+      "type": "com.dashuai.modbus.config.TCPSlaveProperties",
+      "sourceType": "com.dashuai.modbus.config.TCPSlaveProperties"
+    }
+  ],
+  "properties": [
+    {
+      "name": "modbus.tcp.slave.process-images.slave-id",
+      "type": "java.lang.Integer",
+      "sourceType": "com.dashuai.modbus.config.ProcessImageProperties"
+    },
+    {
+      "name": "modbus.tcp.slave.process-images.coils",
+      "type": "java.util.List<com.dashuai.modbus.config.CoilProperties>",
+      "sourceType": "com.dashuai.modbus.config.ProcessImageProperties"
+    },
+    {
+      "name": "modbus.tcp.slave.process-images.inputs",
+      "type": "java.util.List<com.dashuai.modbus.config.InputProperties>",
+      "sourceType": "com.dashuai.modbus.config.ProcessImageProperties"
+    },
+    {
+      "name": "modbus.tcp.slave.process-images.holdingRegister",
+      "type": "com.dashuai.modbus.config.RegisterProperties",
+      "sourceType": "com.dashuai.modbus.config.ProcessImageProperties"
+    },
+    {
+      "name": "modbus.tcp.slave.process-images.inputRegister",
+      "type": "com.dashuai.modbus.config.RegisterProperties",
+      "sourceType": "com.dashuai.modbus.config.ProcessImageProperties"
+    }
+  ],
+  "hints": []
+}

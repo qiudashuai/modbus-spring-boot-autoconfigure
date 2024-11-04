@@ -71,20 +71,20 @@ public interface ModbusBaseTCPMaster extends ModbusBaseMaster {
             throws ErrorResponseException, ModbusTransportException, ModbusInitException;
 
     <T> Map<Integer, T> batchRead(String ip, int port, List<BatchReadParam> batchReadParamList, int dataType, Class<T> returnType)
-            throws ErrorResponseException, ModbusTransportException;
+            throws ErrorResponseException, ModbusTransportException, ModbusInitException;
 
     boolean writeCoil(String ip, int port, int slaveId, int writeOffset, boolean writeValue)
-            throws ModbusTransportException;
+            throws ModbusTransportException, ModbusInitException;
 
     boolean batchWriteCoil(String ip, int port, int slaveId, int startOffset, boolean[] writeValueArr)
-            throws ModbusTransportException;
+            throws ModbusTransportException, ModbusInitException;
 
     boolean writeRegister(String ip, int port, int slaveId, int writeOffset, short writeValue)
-            throws ModbusTransportException;
+            throws ModbusTransportException, ModbusInitException;
 
     boolean batchWriteRegister(String ip, int port, int slaveId, int startOffset, short[] writeValueArr)
-            throws ModbusTransportException;
+            throws ModbusTransportException, ModbusInitException;
 
     void writeHoldingRegister(String ip, int port, int slaveId, int offset, Number value, int dataType)
-            throws ModbusTransportException, ErrorResponseException;
+            throws ModbusTransportException, ErrorResponseException, ModbusInitException;
 }

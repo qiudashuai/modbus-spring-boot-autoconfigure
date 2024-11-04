@@ -51,15 +51,19 @@ public class ModbusTCPSlave extends TcpSlave implements Runnable {
 
                 // 设置保持寄存器
                 final RegisterProperties holdingRegister = properties.getHoldingRegister();
-                final int holdingStartOffset = holdingRegister.getStartOffset();
-                final int holdingCount = holdingRegister.getCount();
-                processImage.setHoldingRegister(holdingStartOffset, new short[holdingCount]);
+                if (holdingRegister != null) {
+                    final int holdingStartOffset = holdingRegister.getStartOffset();
+                    final int holdingCount = holdingRegister.getCount();
+                    processImage.setHoldingRegister(holdingStartOffset, new short[holdingCount]);
+                }
 
                 // 设置输入寄存器
                 final RegisterProperties inputRegister = properties.getInputRegister();
-                final int inputStartOffset = inputRegister.getStartOffset();
-                final int inputCount = inputRegister.getCount();
-                processImage.setInputRegister(inputStartOffset, new short[inputCount]);
+                if (inputRegister != null) {
+                    final int inputStartOffset = inputRegister.getStartOffset();
+                    final int inputCount = inputRegister.getCount();
+                    processImage.setInputRegister(inputStartOffset, new short[inputCount]);
+                }
 
                 // 将 processImage 添加到从设备
                 this.addProcessImage(processImage);
@@ -74,21 +78,26 @@ public class ModbusTCPSlave extends TcpSlave implements Runnable {
 
         // 设置线圈
         final List<CoilProperties> coilList = properties.getCoils();
-        for (CoilProperties coilProperties : coilList) {
+        if (coilList != null && !coilList.isEmpty()) {
+            for (CoilProperties coilProperties : coilList) {
 
-            final int offset = coilProperties.getOffset();
-            final boolean value = coilProperties.isValue();
-            processImage.setCoil(offset, value);
+                final int offset = coilProperties.getOffset();
+                final boolean value = coilProperties.isValue();
+                processImage.setCoil(offset, value);
+            }
         }
 
         // 设置输入
         final List<InputProperties> inputList = properties.getInputs();
-        for (InputProperties inputProperties : inputList) {
+        if (inputList != null && !inputList.isEmpty()) {
+            for (InputProperties inputProperties : inputList) {
 
-            final int offset = inputProperties.getOffset();
-            final boolean value = inputProperties.isValue();
-            processImage.setInput(offset, value);
+                final int offset = inputProperties.getOffset();
+                final boolean value = inputProperties.isValue();
+                processImage.setInput(offset, value);
+            }
         }
+
         return processImage;
     }
 

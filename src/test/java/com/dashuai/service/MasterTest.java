@@ -33,35 +33,42 @@ public class MasterTest {
     @Autowired
     private ModbusTCPMaster modbusTCPMaster;
 
-    // TODO 测试读取不到数据的异常。有连接，但是从设备没有开辟这个寄存器：com.serotonin.modbus4j.exception.ErrorResponseException: Illegal data address。
-    //  没开连接：com.serotonin.modbus4j.exception.ModbusTransportException: java.net.ConnectException: Connection refused: connect。
-    //  slaveId不正确：com.serotonin.modbus4j.exception.ErrorResponseException: Illegal function
-    // TODO 在执行异常的时候，那么当前执行的方法该如何正确处理？不能返回默认值，那么最好是抛出异常
-
 
     @Test
     public void readCoilStatus() throws ErrorResponseException, ModbusTransportException, ModbusInitException {
 
-        Boolean value = modbusTCPMaster.readCoilStatus(1, 0);
-        System.out.println("value = " + value);
-        value = modbusTCPMaster.readCoilStatus("192.168.11.180", 1502, 1, 0);
-        System.out.println("value = " + value);
+        // 使用默认的master进行读取
+        Boolean value = modbusTCPMaster.readCoilStatus(1, 10);
+        System.out.println("default,slaveId:1,address:10,value = " + value);
+        value = modbusTCPMaster.readCoilStatus(1, 11);
+        System.out.println("default,slaveId:1,address:11,value = " + value);
+        // 指定ip进行读取，默认的master也可以进行指定ip读取
+        value = modbusTCPMaster.readCoilStatus("192.168.11.194", 1502, 1, 10);
+        System.out.println("ip:192.168.11.194,port:1502,slaveId:2,address:10,value = " + value);
+        value = modbusTCPMaster.readCoilStatus("192.168.11.194", 1502, 1, 11);
+        System.out.println("ip:192.168.11.194,port:1502,slaveId:2,address:11,value = " + value);
     }
 
 
     @Test
     public void readInputStatus() throws ErrorResponseException, ModbusTransportException, ModbusInitException {
 
-        Boolean value = modbusTCPMaster.readInputStatus(1, 100);
-        System.out.println("value = " + value);
-        value = modbusTCPMaster.readInputStatus("192.168.11.180", 1502, 1, 100);
-        System.out.println("value = " + value);
+        // 使用默认的master进行读取
+        Boolean value = modbusTCPMaster.readInputStatus(2, 100);
+        System.out.println("default,slaveId:2,address:100,value = " + value);
+        value = modbusTCPMaster.readInputStatus(2, 101);
+        System.out.println("default,slaveId:2,address:101,value = " + value);
+        // 指定ip进行读取
+        value = modbusTCPMaster.readInputStatus("192.168.11.195", 1502, 2, 100);
+        System.out.println("ip:192.168.11.194,port:1502,slaveId:2,address:100,value = " + value);
+        value = modbusTCPMaster.readInputStatus("192.168.11.194", 1502, 2, 101);
+        System.out.println("ip:192.168.11.194,port:1502,slaveId:2,address:101,value = " + value);
     }
 
 
     @Test
     public void readHoldingRegister() throws ErrorResponseException, ModbusTransportException, ModbusInitException {
-        // TODO 测试一下读取 双精度的浮点数。测试成功，可以读取到
+
         final Double value = modbusTCPMaster.readHoldingRegister(3, 300, DataType.EIGHT_BYTE_FLOAT, Double.class);
         final Number value2 = modbusTCPMaster.readHoldingRegister(3, 300, DataType.EIGHT_BYTE_FLOAT);
         System.out.println("value = " + value);
@@ -76,10 +83,15 @@ public class MasterTest {
     @Test
     public void read03Short() throws ErrorResponseException, ModbusTransportException, ModbusInitException {
 
-        Short value = modbusTCPMaster.read03Short(1, 200);
-        System.out.println("value = " + value);
-        value = modbusTCPMaster.read03Short("192.168.11.180", 1502, 1, 200);
-        System.out.println("value = " + value);
+        Short value = modbusTCPMaster.read03Short(3, 200);
+        System.out.println("default,slaveId:3,address:200,value = " + value);
+        value = modbusTCPMaster.read03Short(3, 201);
+        System.out.println("default,slaveId:3,address:201,value = " + value);
+
+        value = modbusTCPMaster.read03Short("192.168.11.194", 1502, 3, 200);
+        System.out.println("ip:192.168.11.194,port:1502,slaveId:3,address:200,value = " + value);
+        value = modbusTCPMaster.read03Short("192.168.11.194", 1502, 3, 201);
+        System.out.println("ip:192.168.11.194,port:1502,slaveId:3,address:201,value = " + value);
     }
 
 
@@ -96,10 +108,15 @@ public class MasterTest {
     @Test
     public void read03FloatABCD() throws ErrorResponseException, ModbusTransportException, ModbusInitException {
 
-        Float value = modbusTCPMaster.read03FloatABCD(6, 600);
-        System.out.println("value = " + value);
-        value = modbusTCPMaster.read03FloatABCD("192.168.11.126", 502, 6, 600);
-        System.out.println("value = " + value);
+        Float value = modbusTCPMaster.read03FloatABCD(4, 300);
+        System.out.println("default,slaveId:4,address:300,value = " + value);
+        value = modbusTCPMaster.read03FloatABCD(4, 302);
+        System.out.println("default,slaveId:4,address:302,value = " + value);
+
+        value = modbusTCPMaster.read03FloatABCD("192.168.11.194", 1502, 4, 300);
+        System.out.println("ip:192.168.11.194,port:1502,slaveId:4,address:300,value = " + value);
+        value = modbusTCPMaster.read03FloatABCD("192.168.11.194", 1502, 4, 302);
+        System.out.println("ip:192.168.11.194,port:1502,slaveId:4,address:302,value = " + value);
     }
 
 
@@ -126,58 +143,46 @@ public class MasterTest {
     public void testBatchRead() throws ModbusTransportException, ErrorResponseException {
 
         final ArrayList<BatchReadParam> batchReadParamList = new ArrayList<>();
-        for (int i = 1; i <= 10; i++) {
-            final BatchReadParam batchReadParam = new BatchReadParam(1, 600 + i);
+        for (int i = 0; i < 5; i++) {
+            final BatchReadParam batchReadParam = new BatchReadParam(5, 400 + i);
             batchReadParamList.add(batchReadParam);
         }
 
-        final BatchReadParam batchReadParam701 = new BatchReadParam(2, 701);
-        batchReadParamList.add(batchReadParam701);
-
-        final BatchReadParam batchReadParam702 = new BatchReadParam(2, 702);
-        batchReadParamList.add(batchReadParam702);
-
-        final Map<Integer, Short> resultMap = modbusTCPMaster.batchRead(batchReadParamList, DataType.TWO_BYTE_INT_SIGNED, Short.class);
-        System.out.println("resultMap.values() = " + resultMap.values());
+        final Map<Integer, Short> resultMap = modbusTCPMaster.batchRead(batchReadParamList,
+                DataType.TWO_BYTE_INT_SIGNED, Short.class);
+        System.out.println("default,slaveId:5,address:400~404,resultMap = " + resultMap);
     }
 
 
     @Test
-    public void testBatchRead2() throws ModbusTransportException, ErrorResponseException {
+    public void testBatchRead2() throws ModbusTransportException, ErrorResponseException, ModbusInitException {
 
-        List<Integer> offsets = Arrays.asList(601, 602, 603);
-        final Map<Integer, Short> shortMap = modbusTCPMaster.batchRead(1, offsets, DataType.TWO_BYTE_INT_SIGNED, Short.class);
-        System.out.println("shortMap.values() = " + shortMap.values());
+        List<Integer> floatOffsets = Arrays.asList(400, 402, 404, 406, 408);
 
-        List<Integer> floatOffsets = Arrays.asList(801, 803);
-        final Map<Integer, Float> floatMap = modbusTCPMaster.batchRead(3, floatOffsets, DataType.FOUR_BYTE_FLOAT, Float.class);
-        System.out.println("floatMap.values() = " + floatMap.values());
+        final Map<Integer, Float> resultMap = modbusTCPMaster.batchRead("192.168.11.194", 1502,5,
+                floatOffsets, DataType.FOUR_BYTE_FLOAT, Float.class);
+        System.out.println("ip:192.168.11.194,port:1502,slaveId:5,address:400~408,resultMap = " + resultMap);
     }
 
     @Test
     public void testWriteCoil() throws ModbusTransportException {
 
-        final boolean result = modbusTCPMaster.writeCoil(4, 101, true);
-        System.out.println("result = " + result);
-
-        final boolean result2 = modbusTCPMaster.writeCoil("192.168.11.123", 502, 5, 205, true);
-        System.out.println("result2 = " + result2);
+        final boolean result = modbusTCPMaster.writeCoil(6, 600, true);
+        System.out.println("default,slaveId:6,address:600,result = " + result);
     }
 
 
     @Test
-    public void testBatchWriteCoil() throws ModbusTransportException {
+    public void testBatchWriteCoil() throws ModbusTransportException, ModbusInitException {
 
-        final boolean result = modbusTCPMaster.batchWriteCoil(4, 100, new boolean[]{false, false, true, true, true});
-        System.out.println("result = " + result);
-
-        final boolean result2 = modbusTCPMaster.batchWriteCoil("192.168.11.123", 502, 5, 200, new boolean[]{false, false, true, true, true});
-        System.out.println("result2 = " + result2);
+        final boolean[] writeValueArr = {true, true};
+        final boolean result = modbusTCPMaster.batchWriteCoil("192.168.11.194", 1502, 6, 600, writeValueArr);
+        System.out.println("ip:192.168.11.194,port:1502,slaveId:6,address:600~601,result = " + result);
     }
 
 
     @Test
-    public void testWriteRegister() throws ModbusTransportException {
+    public void testWriteRegister() throws ModbusTransportException, ModbusInitException {
 
         final boolean result = modbusTCPMaster.writeRegister(5, 601, (short) 666);
         System.out.println("result = " + result);
@@ -188,7 +193,7 @@ public class MasterTest {
 
 
     @Test
-    public void testBatchWriteRegister() throws ModbusTransportException {
+    public void testBatchWriteRegister() throws ModbusTransportException, ModbusInitException {
 
         final boolean result = modbusTCPMaster.batchWriteRegister(1, 201, new short[]{111, 222, 333, 444});
         System.out.println("result = " + result);
@@ -201,8 +206,7 @@ public class MasterTest {
     @Test
     public void testWriteHoldingRegister() throws ModbusTransportException, ErrorResponseException {
 
-        modbusTCPMaster.writeHoldingRegister(6, 1000, 5.55, DataType.FOUR_BYTE_FLOAT);
-
-        modbusTCPMaster.writeHoldingRegister("192.168.11.123", 502, 7, 1000, 6.66, DataType.FOUR_BYTE_FLOAT);
+        modbusTCPMaster.writeHoldingRegister(7, 700, 11.11, DataType.FOUR_BYTE_FLOAT);
     }
+
 }

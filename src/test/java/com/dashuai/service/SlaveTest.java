@@ -78,10 +78,10 @@ public class SlaveTest {
     @Test
     public void testModbusSlave() {
 
-        System.out.println("测试");
+        System.out.println("我启动了slave~~~~~");
         System.out.println("modbusTCPSlave = " + modbusTCPSlave);
         try {
-            Thread.sleep(100000000);
+            Thread.sleep(600000);
         } catch (InterruptedException e) {
             e.printStackTrace();
         }

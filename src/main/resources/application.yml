@@ -1,40 +1,41 @@
 modbus:
   tcp:
     master:
+      # 默认的主设备地址和端口
       default-ip: 192.168.11.180
       default-port: 502
+      # 主设备的地址和端口集合，按照顺序一一对应
       ips:
-        - 192.168.11.180
+        - 192.168.11.194
       ports:
         - 1502
     slave:
-      port: 1502
-      encapsulated: false
+      # 从设备端口
+      port: 2502
+      # 从设备详细配置
       process-images:
+        # 从设备号，可创建多个
+        -
         - slave-id: 1
+          # 线圈
           coils:
-            - offset: 0
+            # 地址位和默认值
+            - offset: 1
               value: true
+          # 离散输入状态
           inputs:
             - offset: 100
               value: true
+          # 保持寄存器
           holding-register:
+            # 起始地址位和寄存器个数
             start-offset: 200
             count: 100
+          # 输入寄存器
           input-register:
             start-offset: 300
             count: 100
         - slave-id: 2
           coils:
-            - offset: 0
+            - offset: 500
               value: true
-          inputs:
-            - offset: 100
-              value: true
-          holding-register:
-            start-offset: 200
-            count: 100
-          input-register:
-            start-offset: 300
-            count: 100
-

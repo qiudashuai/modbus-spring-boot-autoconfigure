@@ -41,6 +41,10 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
         defaultModbusTCPMaster = init(defaultIp, defaultPort);
 
+        // 将默认的master也加入到集合中
+        final String defaultKey = defaultIp + "_" + defaultPort;
+        masterHashMap.put(defaultKey, defaultModbusTCPMaster);
+
         for (int i = 0; i < ips.size(); i++) {
 
             final String ip = ips.get(i);
@@ -75,12 +79,13 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
     }
 
 
-    private ModbusMaster getModbusMaster(String ip, int port) {
+    private ModbusMaster getModbusMaster(String ip, int port) throws ModbusInitException {
 
         String key = ip + "_" + port;
         final ModbusMaster modbusMaster = masterHashMap.get(key);
         if (modbusMaster == null) {
-            log.error("modbus tcp is missing the corresponding master");
+            log.error("The ip address or port number is incorrect，IP:{}，PORT:{}", ip, port);
+            throw new ModbusInitException("The ip address or port number is incorrect");
         }
 
         return modbusMaster;
@@ -235,7 +240,8 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
         return returnType.cast(value);
     }
-    // TODO 以上是可以确认功能码、自定义数据类型；以下是可以确认功能码和数据类型
+
+    // ---------------------------以上是可以确认功能码、自定义数据类型；以下是可以确认功能码和数据类型-----------------------------
 
     @Override
     public Short read03Short(int slaveId, int offset) throws ModbusTransportException, ErrorResponseException {
@@ -704,7 +710,7 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
 
     @Override
-    public <T> Map<Integer, T> batchRead(String ip, int port, List<BatchReadParam> batchReadParamList, int dataType, Class<T> returnType) throws ErrorResponseException, ModbusTransportException {
+    public <T> Map<Integer, T> batchRead(String ip, int port, List<BatchReadParam> batchReadParamList, int dataType, Class<T> returnType) throws ErrorResponseException, ModbusTransportException, ModbusInitException {
 
         for (BatchReadParam batchReadParam : batchReadParamList) {
             checkSlaveIdAndAddress(batchReadParam.getSlaveId(), batchReadParam.getOffset());
@@ -756,7 +762,7 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
 
     @Override
-    public boolean writeCoil(String ip, int port, int slaveId, int writeOffset, boolean writeValue) throws ModbusTransportException {
+    public boolean writeCoil(String ip, int port, int slaveId, int writeOffset, boolean writeValue) throws ModbusTransportException, ModbusInitException {
 
         // 创建请求
         WriteCoilRequest request = new WriteCoilRequest(slaveId, writeOffset, writeValue);
@@ -781,7 +787,7 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
 
     @Override
-    public boolean batchWriteCoil(String ip, int port, int slaveId, int startOffset, boolean[] writeValueArr) throws ModbusTransportException {
+    public boolean batchWriteCoil(String ip, int port, int slaveId, int startOffset, boolean[] writeValueArr) throws ModbusTransportException, ModbusInitException {
 
         WriteCoilsRequest request = new WriteCoilsRequest(slaveId, startOffset, writeValueArr);
 
@@ -806,7 +812,7 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
 
     @Override
-    public boolean writeRegister(String ip, int port, int slaveId, int writeOffset, short writeValue) throws ModbusTransportException {
+    public boolean writeRegister(String ip, int port, int slaveId, int writeOffset, short writeValue) throws ModbusTransportException, ModbusInitException {
 
         WriteRegisterRequest request = new WriteRegisterRequest(slaveId, writeOffset, writeValue);
 
@@ -830,7 +836,7 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
 
     @Override
-    public boolean batchWriteRegister(String ip, int port, int slaveId, int startOffset, short[] writeValueArr) throws ModbusTransportException {
+    public boolean batchWriteRegister(String ip, int port, int slaveId, int startOffset, short[] writeValueArr) throws ModbusTransportException, ModbusInitException {
 
         WriteRegistersRequest request = new WriteRegistersRequest(slaveId, startOffset, writeValueArr);
 
@@ -850,7 +856,7 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
 
     @Override
-    public void writeHoldingRegister(String ip, int port, int slaveId, int offset, Number value, int dataType) throws ModbusTransportException, ErrorResponseException {
+    public void writeHoldingRegister(String ip, int port, int slaveId, int offset, Number value, int dataType) throws ModbusTransportException, ErrorResponseException, ModbusInitException {
 
         final ModbusMaster modbusMaster = getModbusMaster(ip, port);
 

@@ -23,7 +23,7 @@ import java.util.List;
 @AutoConfigureOrder
 public class TCPSlaveAutoConfiguration {
 
-    // TODO 我忘记了是否要将这个类加入到 spring 的自动配置中去
+
     @Autowired
     private TCPSlaveProperties tcpSlaveProperties;
 
