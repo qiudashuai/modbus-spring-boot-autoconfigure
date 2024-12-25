@@ -4,6 +4,7 @@ import com.dashuai.modbus.param.BatchReadParam;
 import com.serotonin.modbus4j.exception.ErrorResponseException;
 import com.serotonin.modbus4j.exception.ModbusTransportException;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -139,13 +140,30 @@ public class ModbusRTUMaster implements ModbusBaseRTUMaster{
     }
 
     @Override
-    public <T> Map<Integer, T> batchRead(int slaveId, List<Integer> offsetList, int dataType, Class<T> returnType) throws ErrorResponseException, ModbusTransportException {
+    public Map<Integer, Boolean> batchReadCoil(int slaveId, List<Integer> offsetList) {
+        return Collections.emptyMap();
+    }
+
+    @Override
+    public Map<Integer, Boolean> batchReadInputStatus(int slaveId, List<Integer> offsetList) throws ModbusTransportException, ErrorResponseException {
+        return Collections.emptyMap();
+    }
+
+
+    @Override
+    public <T> Map<Integer, T> batchReadHolding(int slaveId, List<Integer> offsetList, int dataType, Class<T> returnType) throws ErrorResponseException, ModbusTransportException {
         return null;
     }
 
     @Override
-    public <T> Map<Integer, T> batchRead(List<BatchReadParam> batchReadParamList, int dataType, Class<T> returnType) throws ErrorResponseException, ModbusTransportException {
+    public <T> Map<Integer, T> batchReadHolding(List<BatchReadParam> batchReadParamList, int dataType, Class<T> returnType) throws ErrorResponseException, ModbusTransportException {
         return null;
+    }
+
+
+    @Override
+    public <T> Map<Integer, T> batchReadInput(int slaveId, List<Integer> offsetList, int dataType, Class<T> returnType) throws ErrorResponseException, ModbusTransportException {
+        return Collections.emptyMap();
     }
 
     @Override

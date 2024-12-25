@@ -649,7 +649,96 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
 
     @Override
-    public <T> Map<Integer, T> batchRead(int slaveId, List<Integer> offsetList, int dataType, Class<T> returnType)
+    public Map<Integer, Boolean> batchReadCoil(int slaveId, List<Integer> offsetList) throws ModbusTransportException, ErrorResponseException {
+
+        for (Integer offset : offsetList) {
+            checkSlaveIdAndAddress(slaveId, offset);
+        }
+
+        return executeBatchReadCoil(slaveId, offsetList, defaultModbusTCPMaster);
+    }
+
+
+    @Override
+    public Map<Integer, Boolean> batchReadCoil(String ip, int port, int slaveId, List<Integer> offsetList) throws ModbusTransportException, ErrorResponseException, ModbusInitException {
+
+        for (Integer offset : offsetList) {
+            checkSlaveIdAndAddress(slaveId, offset);
+        }
+
+        final ModbusMaster modbusMaster = getModbusMaster(ip, port);
+
+        return executeBatchReadCoil(slaveId, offsetList, modbusMaster);
+    }
+
+
+    private Map<Integer, Boolean> executeBatchReadCoil(int slaveId, List<Integer> offsetList, ModbusMaster modbusMaster)
+            throws ErrorResponseException, ModbusTransportException {
+
+        // 创建批量读取对象
+        BatchRead<Integer> batch = new BatchRead<>();
+        for (int i = 0; i < offsetList.size(); i++) {
+            batch.addLocator(i, BaseLocator.coilStatus(slaveId, offsetList.get(i)));
+        }
+
+        // 发送请求并处理结果
+        return sendBatchBoolean(offsetList, modbusMaster, batch);
+    }
+
+
+    @Override
+    public Map<Integer, Boolean> batchReadInputStatus(int slaveId, List<Integer> offsetList) throws ModbusTransportException, ErrorResponseException {
+
+        for (Integer offset : offsetList) {
+            checkSlaveIdAndAddress(slaveId, offset);
+        }
+
+        return executeBatchReadInputStatus(slaveId, offsetList, defaultModbusTCPMaster);
+    }
+
+
+    @Override
+    public Map<Integer, Boolean> batchReadInputStatus(String ip, int port, int slaveId, List<Integer> offsetList) throws ModbusTransportException, ErrorResponseException, ModbusInitException {
+
+
+        for (Integer offset : offsetList) {
+            checkSlaveIdAndAddress(slaveId, offset);
+        }
+        final ModbusMaster modbusMaster = getModbusMaster(ip, port);
+
+        return executeBatchReadInputStatus(slaveId, offsetList, modbusMaster);
+    }
+
+
+    private Map<Integer, Boolean> executeBatchReadInputStatus(int slaveId, List<Integer> offsetList, ModbusMaster modbusMaster)
+            throws ErrorResponseException, ModbusTransportException {
+
+        // 创建批量读取对象
+        BatchRead<Integer> batch = new BatchRead<>();
+        for (int i = 0; i < offsetList.size(); i++) {
+            batch.addLocator(i, BaseLocator.inputStatus(slaveId, offsetList.get(i)));
+        }
+
+        // 发送请求并处理结果
+        return sendBatchBoolean(offsetList, modbusMaster, batch);
+    }
+
+
+    private Map<Integer, Boolean> sendBatchBoolean(List<Integer> offsetList, ModbusMaster modbusMaster, BatchRead<Integer> batch) throws ModbusTransportException, ErrorResponseException {
+
+        BatchResults<Integer> results = modbusMaster.send(batch);
+        Map<Integer, Boolean> resultMap = new LinkedHashMap<>();
+
+        for (int i = 0; i < offsetList.size(); i++) {
+            resultMap.put(offsetList.get(i), (Boolean) results.getValue(i));
+        }
+
+        return resultMap;
+    }
+
+
+    @Override
+    public <T> Map<Integer, T> batchReadHolding(int slaveId, List<Integer> offsetList, int dataType, Class<T> returnType)
             throws ErrorResponseException, ModbusTransportException {
 
         for (Integer offset : offsetList) {
@@ -657,12 +746,12 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
         }
         checkDataType(dataType, returnType);
 
-        return executeBatchRead(slaveId, offsetList, dataType, returnType, defaultModbusTCPMaster);
+        return executeBatchReadHolding(slaveId, offsetList, dataType, returnType, defaultModbusTCPMaster);
     }
 
 
     @Override
-    public <T> Map<Integer, T> batchRead(String ip, int port, int slaveId, List<Integer> offsetList, int dataType, Class<T> returnType)
+    public <T> Map<Integer, T> batchReadHolding(String ip, int port, int slaveId, List<Integer> offsetList, int dataType, Class<T> returnType)
             throws ErrorResponseException, ModbusTransportException, ModbusInitException {
 
         for (Integer offset : offsetList) {
@@ -672,11 +761,11 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
         final ModbusMaster modbusMaster = getModbusMaster(ip, port);
 
-        return executeBatchRead(slaveId, offsetList, dataType, returnType, modbusMaster);
+        return executeBatchReadHolding(slaveId, offsetList, dataType, returnType, modbusMaster);
     }
 
 
-    private <T> Map<Integer, T> executeBatchRead(int slaveId, List<Integer> offsetList, int dataType, Class<T> returnType, ModbusMaster modbusMaster)
+    private <T> Map<Integer, T> executeBatchReadHolding(int slaveId, List<Integer> offsetList, int dataType, Class<T> returnType, ModbusMaster modbusMaster)
             throws ErrorResponseException, ModbusTransportException {
 
         // 创建批量读取对象
@@ -686,31 +775,24 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
         }
 
         // 发送请求并处理结果
-        BatchResults<Integer> results = modbusMaster.send(batch);
-        Map<Integer, T> resultMap = new LinkedHashMap<>();
-
-        for (int i = 0; i < offsetList.size(); i++) {
-            resultMap.put(offsetList.get(i), returnType.cast(results.getValue(i)));
-        }
-
-        return resultMap;
+        return sendBatchNum(offsetList, returnType, modbusMaster, batch);
     }
 
 
     @Override
-    public <T> Map<Integer, T> batchRead(List<BatchReadParam> batchReadParamList, int dataType, Class<T> returnType) throws ErrorResponseException, ModbusTransportException {
+    public <T> Map<Integer, T> batchReadHolding(List<BatchReadParam> batchReadParamList, int dataType, Class<T> returnType) throws ErrorResponseException, ModbusTransportException {
 
         for (BatchReadParam batchReadParam : batchReadParamList) {
             checkSlaveIdAndAddress(batchReadParam.getSlaveId(), batchReadParam.getOffset());
         }
         checkDataType(dataType, returnType);
 
-        return executeBatchRead(batchReadParamList, dataType, returnType, defaultModbusTCPMaster);
+        return executeBatchReadHolding(batchReadParamList, dataType, returnType, defaultModbusTCPMaster);
     }
 
 
     @Override
-    public <T> Map<Integer, T> batchRead(String ip, int port, List<BatchReadParam> batchReadParamList, int dataType, Class<T> returnType) throws ErrorResponseException, ModbusTransportException, ModbusInitException {
+    public <T> Map<Integer, T> batchReadHolding(String ip, int port, List<BatchReadParam> batchReadParamList, int dataType, Class<T> returnType) throws ErrorResponseException, ModbusTransportException, ModbusInitException {
 
         for (BatchReadParam batchReadParam : batchReadParamList) {
             checkSlaveIdAndAddress(batchReadParam.getSlaveId(), batchReadParam.getOffset());
@@ -719,11 +801,11 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
 
         final ModbusMaster modbusMaster = getModbusMaster(ip, port);
 
-        return executeBatchRead(batchReadParamList, dataType, returnType, modbusMaster);
+        return executeBatchReadHolding(batchReadParamList, dataType, returnType, modbusMaster);
     }
 
 
-    private <T> Map<Integer, T> executeBatchRead(List<BatchReadParam> batchReadParamList, int dataType, Class<T> returnType, ModbusMaster modbusMaster)
+    private <T> Map<Integer, T> executeBatchReadHolding(List<BatchReadParam> batchReadParamList, int dataType, Class<T> returnType, ModbusMaster modbusMaster)
             throws ErrorResponseException, ModbusTransportException {
 
         // 创建批量读取对象
@@ -748,6 +830,57 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
         return resultMap;
     }
 
+
+    @Override
+    public <T> Map<Integer, T> batchReadInput(int slaveId, List<Integer> offsetList, int dataType, Class<T> returnType) throws ErrorResponseException, ModbusTransportException {
+
+        for (Integer offset : offsetList) {
+            checkSlaveIdAndAddress(slaveId, offset);
+        }
+        checkDataType(dataType, returnType);
+
+        return executeBatchReadInput(slaveId, offsetList, dataType, returnType, defaultModbusTCPMaster);
+    }
+
+
+    @Override
+    public <T> Map<Integer, T> batchReadInput(String ip, int port, int slaveId, List<Integer> offsetList, int dataType, Class<T> returnType) throws ErrorResponseException, ModbusTransportException, ModbusInitException {
+
+        for (Integer offset : offsetList) {
+            checkParameter(ip, port, slaveId, offset);
+        }
+        checkDataType(dataType, returnType);
+
+        final ModbusMaster modbusMaster = getModbusMaster(ip, port);
+
+        return executeBatchReadInput(slaveId, offsetList, dataType, returnType, modbusMaster);
+    }
+
+
+    private <T> Map<Integer, T> executeBatchReadInput(int slaveId, List<Integer> offsetList, int dataType, Class<T> returnType, ModbusMaster modbusMaster)
+            throws ErrorResponseException, ModbusTransportException {
+
+        // 创建批量读取对象
+        BatchRead<Integer> batch = new BatchRead<>();
+        for (int i = 0; i < offsetList.size(); i++) {
+            batch.addLocator(i, BaseLocator.inputRegister(slaveId, offsetList.get(i), dataType));
+        }
+
+        // 发送请求并处理结果
+        return sendBatchNum(offsetList, returnType, modbusMaster, batch);
+    }
+
+    private <T> Map<Integer, T> sendBatchNum(List<Integer> offsetList, Class<T> returnType, ModbusMaster modbusMaster, BatchRead<Integer> batch) throws ModbusTransportException, ErrorResponseException {
+
+        BatchResults<Integer> results = modbusMaster.send(batch);
+        Map<Integer, T> resultMap = new LinkedHashMap<>();
+
+        for (int i = 0; i < offsetList.size(); i++) {
+            resultMap.put(offsetList.get(i), returnType.cast(results.getValue(i)));
+        }
+
+        return resultMap;
+    }
 
     @Override
     public boolean writeCoil(int slaveId, int writeOffset, boolean writeValue) throws ModbusTransportException {

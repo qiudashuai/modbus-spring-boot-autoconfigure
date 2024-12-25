@@ -131,6 +131,19 @@ public class MasterTest {
 
 
     @Test
+    public void readInputRegisters() throws ModbusTransportException, ErrorResponseException, ModbusInitException {
+
+        Float value = modbusTCPMaster.readInputRegisters(1, 0, DataType.FOUR_BYTE_FLOAT_SWAPPED, Float.class);
+        System.out.println("value = " + value);
+        value = modbusTCPMaster.readInputRegisters("192.168.11.125", 502, 1, 2, DataType.FOUR_BYTE_FLOAT_SWAPPED, Float.class);
+        System.out.println("value = " + value);
+        System.out.println("value.isNaN() = " + value.isNaN());
+        value = modbusTCPMaster.readInputRegisters(1, 6, DataType.FOUR_BYTE_FLOAT_SWAPPED, Float.class);
+        System.out.println("value = " + value);
+    }
+
+
+    @Test
     public void ipTest() {
 
         String ip = "127.0.0.1";
@@ -148,7 +161,7 @@ public class MasterTest {
             batchReadParamList.add(batchReadParam);
         }
 
-        final Map<Integer, Short> resultMap = modbusTCPMaster.batchRead(batchReadParamList,
+        final Map<Integer, Short> resultMap = modbusTCPMaster.batchReadHolding(batchReadParamList,
                 DataType.TWO_BYTE_INT_SIGNED, Short.class);
         System.out.println("default,slaveId:5,address:400~404,resultMap = " + resultMap);
     }
@@ -159,10 +172,43 @@ public class MasterTest {
 
         List<Integer> floatOffsets = Arrays.asList(400, 402, 404, 406, 408);
 
-        final Map<Integer, Float> resultMap = modbusTCPMaster.batchRead("192.168.11.194", 1502,5,
+        final Map<Integer, Float> resultMap = modbusTCPMaster.batchReadHolding("192.168.11.194", 1502,5,
                 floatOffsets, DataType.FOUR_BYTE_FLOAT, Float.class);
         System.out.println("ip:192.168.11.194,port:1502,slaveId:5,address:400~408,resultMap = " + resultMap);
     }
+
+
+    @Test
+    public void testBatchReadCoil() throws ModbusTransportException, ErrorResponseException, ModbusInitException {
+
+        List<Integer> offsetList = Arrays.asList(1, 2, 3);
+        Map<Integer, Boolean> integerBooleanMap = modbusTCPMaster.batchReadCoil(1, offsetList);
+        System.out.println("integerBooleanMap = " + integerBooleanMap);
+
+        integerBooleanMap = modbusTCPMaster.batchReadCoil("192.168.11.194", 502, 1, offsetList);
+        System.out.println("integerBooleanMap = " + integerBooleanMap);
+    }
+
+
+    @Test
+    public void testBatchReadInputStatus() throws ModbusTransportException, ErrorResponseException, ModbusInitException {
+
+        final Map<Integer, Boolean> resultMap = modbusTCPMaster.batchReadInputStatus(2, Arrays.asList(1, 2, 3));
+        System.out.println("resultMap = " + resultMap);
+        final Map<Integer, Boolean> resultMap2 = modbusTCPMaster.batchReadInputStatus("192.168.11.194", 502, 2, Arrays.asList(1, 2, 3));
+        System.out.println("resultMap2 = " + resultMap2);
+    }
+
+
+    @Test
+    public void testBatchReadInputRegister() throws ModbusTransportException, ErrorResponseException, ModbusInitException {
+
+        final Map<Integer, Float> resultMap = modbusTCPMaster.batchReadInput(3, Arrays.asList(1, 3, 5), DataType.FOUR_BYTE_FLOAT_SWAPPED, Float.class);
+        System.out.println("resultMap = " + resultMap);
+        final Map<Integer, Float> resultMap2 = modbusTCPMaster.batchReadInput("192.168.11.125", 502, 1, Arrays.asList(0, 2, 4, 111, 120, 125, 126), DataType.FOUR_BYTE_FLOAT_SWAPPED, Float.class);
+        System.out.println("resultMap2 = " + resultMap2);
+    }
+
 
     @Test
     public void testWriteCoil() throws ModbusTransportException {

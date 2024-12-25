@@ -67,10 +67,17 @@ public interface ModbusBaseTCPMaster extends ModbusBaseMaster {
 
     Double read03DoubleInverse(String ip, int port, int slaveId, int offset) throws ModbusTransportException, ErrorResponseException, ModbusInitException;
 
-    <T> Map<Integer, T> batchRead(String ip, int port, int slaveId, List<Integer> offsetList, int dataType, Class<T> returnType)
+    Map<Integer, Boolean> batchReadCoil(String ip, int port, int slaveId, List<Integer> offsetList) throws ModbusTransportException, ErrorResponseException, ModbusInitException;
+
+    Map<Integer, Boolean> batchReadInputStatus(String ip, int port, int slaveId, List<Integer> offsetList) throws ModbusTransportException, ErrorResponseException, ModbusInitException;
+
+    <T> Map<Integer, T> batchReadHolding(String ip, int port, int slaveId, List<Integer> offsetList, int dataType, Class<T> returnType)
             throws ErrorResponseException, ModbusTransportException, ModbusInitException;
 
-    <T> Map<Integer, T> batchRead(String ip, int port, List<BatchReadParam> batchReadParamList, int dataType, Class<T> returnType)
+    <T> Map<Integer, T> batchReadHolding(String ip, int port, List<BatchReadParam> batchReadParamList, int dataType, Class<T> returnType)
+            throws ErrorResponseException, ModbusTransportException, ModbusInitException;
+
+    <T> Map<Integer, T> batchReadInput(String ip, int port, int slaveId, List<Integer> offsetList, int dataType, Class<T> returnType)
             throws ErrorResponseException, ModbusTransportException, ModbusInitException;
 
     boolean writeCoil(String ip, int port, int slaveId, int writeOffset, boolean writeValue)

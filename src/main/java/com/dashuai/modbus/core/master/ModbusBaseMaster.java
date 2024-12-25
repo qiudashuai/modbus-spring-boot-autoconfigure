@@ -309,7 +309,25 @@ public interface ModbusBaseMaster {
 
 
     /**
-     * 批量读取，推荐使用，不建议一个批量读取中存在不同的从设备，虽然可能modbus4j能够处理好，但是不符合modbus通讯标准
+     * 批量读取线圈状态
+     * @param slaveId 从设备号
+     * @param offsetList 地址位集合
+     * @return Map<offset, Boolean>
+     */
+    Map<Integer, Boolean> batchReadCoil(int slaveId, List<Integer> offsetList) throws ModbusTransportException, ErrorResponseException;
+
+
+    /**
+     * 批量读取输入状态
+     * @param slaveId 从设备号
+     * @param offsetList 地址位集合
+     * @return Map<offset, Boolean>
+     */
+    Map<Integer, Boolean> batchReadInputStatus(int slaveId, List<Integer> offsetList) throws ModbusTransportException, ErrorResponseException;
+
+
+    /**
+     * 批量读取03功能码，推荐使用，不建议一个批量读取中存在不同的从设备，虽然可能modbus4j能够处理好，但是不符合modbus通讯标准
      * @param slaveId 从设备id
      * @param offsetList 地址位集合
      * @param dataType 数据类型，参考 DataType 类
@@ -319,12 +337,12 @@ public interface ModbusBaseMaster {
      * @throws ErrorResponseException 错误响应异常
      * @throws ModbusTransportException 传输异常
      */
-    <T> Map<Integer, T> batchRead(int slaveId, List<Integer> offsetList, int dataType, Class<T> returnType)
+    <T> Map<Integer, T> batchReadHolding(int slaveId, List<Integer> offsetList, int dataType, Class<T> returnType)
             throws ErrorResponseException, ModbusTransportException;
 
 
     /**
-     * 批量读取，不推荐使用
+     * 批量读取03功能码，不推荐使用
      * @param batchReadParamList 参数集合
      * @param dataType 数据类型，参考 DataType 类
      * @param returnType 返回的数据类型
@@ -333,8 +351,24 @@ public interface ModbusBaseMaster {
      * @throws ErrorResponseException 错误响应异常
      * @throws ModbusTransportException 传输异常
      */
-    <T> Map<Integer, T> batchRead(List<BatchReadParam> batchReadParamList, int dataType, Class<T> returnType)
+    <T> Map<Integer, T> batchReadHolding(List<BatchReadParam> batchReadParamList, int dataType, Class<T> returnType)
             throws ErrorResponseException, ModbusTransportException;
+
+
+    /**
+     * 批量读取04功能码，推荐使用，不建议一个批量读取中存在不同的从设备，虽然可能modbus4j能够处理好，但是不符合modbus通讯标准
+     * @param slaveId 从设备id
+     * @param offsetList 地址位集合
+     * @param dataType 数据类型，参考 DataType 类
+     * @param returnType 返回的数据类型
+     * @param <T> 返回的数据类型
+     * @return T
+     * @throws ErrorResponseException 错误响应异常
+     * @throws ModbusTransportException 传输异常
+     */
+    <T> Map<Integer, T> batchReadInput(int slaveId, List<Integer> offsetList, int dataType, Class<T> returnType)
+            throws ErrorResponseException, ModbusTransportException;
+
 
     /* -------------------------------------以下是写入----------------------------------------- */
 
