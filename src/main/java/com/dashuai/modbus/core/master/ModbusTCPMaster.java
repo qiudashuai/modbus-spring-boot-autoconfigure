@@ -59,7 +59,7 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
     }
 
 
-    public ModbusMaster init(String ip, Integer port) throws ModbusInitException {
+    private ModbusMaster init(String ip, Integer port) throws ModbusInitException {
 
         IpParameters params = new IpParameters();
         params.setHost(ip);
@@ -76,6 +76,17 @@ public class ModbusTCPMaster implements ModbusBaseTCPMaster {
         }
 
         return modbusTCPMaster;
+    }
+
+
+    public void putTCPMaster(String ip, int port) throws ModbusInitException {
+
+        CheckUtil.checkIPAndPort(ip, port);
+
+        final ModbusMaster modbusMaster = init(ip, port);
+
+        String key = ip + "_" + port;
+        masterHashMap.put(key, modbusMaster);
     }
 
 
